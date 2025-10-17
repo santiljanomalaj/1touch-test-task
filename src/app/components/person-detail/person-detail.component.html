@@ -1,0 +1,75 @@
+@if (person(); as p) {
+  <div class="detail-container">
+    <div class="detail-header">
+      <a routerLink="/" class="back-btn">← Back to Dashboard</a>
+      <h1>{{ p.name }}</h1>
+      <p class="subtitle">Personal Identifiable Information Details</p>
+    </div>
+
+    <div class="overview-grid">
+      <div class="overview-card">
+        <div class="overview-icon">🔐</div>
+        <div class="overview-content">
+          <div class="overview-value">{{ getPiiEntries().length }}</div>
+          <div class="overview-label">PII Types</div>
+        </div>
+      </div>
+      <div class="overview-card">
+        <div class="overview-icon">📂</div>
+        <div class="overview-content">
+          <div class="overview-value">{{ piiService.getDataSourcesCount(p) }}</div>
+          <div class="overview-label">Data Sources</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="detail-section">
+      <h2 class="section-title">Personal Information</h2>
+      <div class="pii-grid">
+        @for (entry of getPiiEntries(); track entry.type) {
+          <div class="pii-card">
+            <div class="pii-card-header">
+              <span class="pii-type-badge">{{ formatPiiType(entry.type) }}</span>
+              <span class="pii-count">{{ entry.values.length }}</span>
+            </div>
+            <div class="pii-values">
+              @for (value of entry.values; track value) {
+                <div class="pii-value">
+                  <span class="value-icon">🔒</span>
+                  <span class="value-text">{{ value }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h2 class="section-title">Data Sources</h2>
+      <div class="datasources-grid">
+        @for (ds of getDataSourcesArray(); track ds.category) {
+          <div class="datasource-card">
+            <div class="datasource-header">
+              <h3>{{ ds.category }}</h3>
+              <span class="datasource-count">{{ ds.items.length }}</span>
+            </div>
+            <ul class="datasource-list">
+              @for (item of ds.items; track item) {
+                <li class="datasource-item">
+                  <span class="item-icon">📄</span>
+                  <span>{{ item }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+} @else {
+  <div class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Loading person details...</p>
+  </div>
+}

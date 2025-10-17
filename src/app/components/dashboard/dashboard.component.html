@@ -1,0 +1,111 @@
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <h1>Personal Data Viewer</h1>
+    <p class="subtitle">View and manage personal identifiable information</p>
+  </header>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats().totalPersons }}</div>
+        <div class="stat-label">Total Persons</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔐</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats().totalPiiItems }}</div>
+        <div class="stat-label">Total PII Items</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats().avgDataSourcesPerPerson | number:'1.1-1' }}</div>
+        <div class="stat-label">Avg Data Sources</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="filters-section">
+    <div class="search-box">
+      <input 
+        type="text" 
+        placeholder="Search by name..." 
+        [value]="searchTerm()"
+        (input)="onSearchChange($any($event.target).value)"
+        class="search-input"
+      />
+      <span class="search-icon">🔍</span>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Filter by PII Type:</label>
+      <div class="filter-chips">
+        @for (type of availablePiiTypes(); track type) {
+          <button 
+            class="filter-chip"
+            [class.active]="isPiiTypeSelected(type)"
+            (click)="togglePiiType(type)"
+          >
+            {{ formatPiiType(type) }}
+          </button>
+        }
+      </div>
+      @if (selectedPiiTypes().length > 0 || searchTerm()) {
+        <button class="clear-filters-btn" (click)="clearFilters()">
+          Clear Filters
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>PII Types</th>
+          <th>Data Sources Count</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (filteredPersons().length === 0) {
+          <tr>
+            <td colspan="4" class="no-data">
+              No persons found matching your criteria
+            </td>
+          </tr>
+        }
+        @for (person of filteredPersons(); track person.id) {
+          <tr>
+            <td class="name-cell">{{ person.name }}</td>
+            <td class="pii-types-cell">
+              <div class="pii-badges">
+                @for (type of piiService.getPiiTypes(person); track type) {
+                  <span class="pii-badge">{{ formatPiiType(type) }}</span>
+                }
+              </div>
+            </td>
+            <td class="count-cell">
+              <span class="count-badge">
+                {{ piiService.getDataSourcesCount(person) }}
+              </span>
+            </td>
+            <td class="actions-cell">
+              <a [routerLink]="['/person', person.id]" class="view-btn">
+                View Details →
+              </a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="dashboard-footer">
+    <p>Showing {{ filteredPersons().length }} of {{ allPersons().length }} persons</p>
+  </footer>
+</div>
